@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10182e">
+<title>Jayjay AI Dance Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151f38;--panel2:#202e50;--accent:#8b5cf6;--cyan:#22d3ee;--muted:#aab6d2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111b36,#080c18 65%);font:16px system-ui,-apple-system,Segoe UI,sans-serif;color:#f8fafc}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{font-weight:900;letter-spacing:.7px;font-size:21px}.pill{font-size:11px;padding:6px 10px;border:1px solid #3c527e;border-radius:99px;color:#a5f3fc}
+.hero{padding:24px 20px;border-radius:22px;background:linear-gradient(130deg,#38216e,#143b62);box-shadow:0 16px 40px #0005}.flag{font-size:26px}.hero h1{font-size:29px;line-height:1.08;margin:12px 0}.hero p{color:#d5def2;line-height:1.5;margin:0}
+h2{font-size:18px;margin:24px 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{background:#151f38;border:1px solid #2b3b60;border-radius:17px;padding:15px}.panel h3{margin:0 0 7px;font-size:16px}.hint{font-size:13px;color:var(--muted);line-height:1.45}
+input[type=file],select{width:100%;margin-top:10px;color:#dce6ff;font-size:13px}input[type=file]::file-selector-button{background:#2b3b60;color:white;border:0;border-radius:9px;padding:9px;margin-right:8px}
+select{background:#0e1730;border:1px solid #3b4c73;border-radius:10px;padding:12px}
+.preview{margin-top:12px;min-height:150px;border:1px dashed #52658e;border-radius:13px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0c1429;color:#8494b7;text-align:center;padding:10px}
+.preview img,.preview video{max-width:100%;max-height:320px;border-radius:9px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+button{border:0;border-radius:12px;padding:13px;font-weight:750;font-size:14px;background:linear-gradient(110deg,#8b5cf6,#2563eb);color:white}
+button.secondary{background:#293957;border:1px solid #41557d}
+.notice{margin-top:16px;padding:14px;border-radius:13px;background:#192b3c;border:1px solid #28516a;color:#c7f5ff;font-size:13px;line-height:1.5}
+footer{margin-top:24px;color:#8291b1;font-size:12px;text-align:center}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.hero h1{font-size:26px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">🇵🇬 JAYJAY AI</div><div class="pill">DANCE STUDIO • FIRST DEMO</div></div>
+  <section class="hero">
+    <div class="flag">🎶 🇵🇬 💃</div>
+    <h1>Make your photos move.<br>Bring your music to life.</h1>
+    <p>Choose a photo or video, add a PNG song from your phone, and prepare your dance-video project.</p>
+  </section>
+
+  <h2>1. Choose your picture or video</h2>
+  <div class="grid">
+    <section class="panel">
+      <h3>🖼️ Photo upload</h3><div class="hint">Choose a JPG, PNG or other image from your phone.</div>
+      <input id="photo" type="file" accept="image/*">
+      <div class="preview" id="photoPreview">Your photo preview will appear here.</div>
+    </section>
+    <section class="panel">
+      <h3>🎬 Video upload</h3><div class="hint">Choose an existing video from your phone.</div>
+      <input id="video" type="file" accept="video/*">
+      <div class="preview" id="videoPreview">Your video preview will appear here.</div>
+    </section>
+  </div>
+
+  <h2>2. Choose a dance style</h2>
+  <section class="panel">
+    <select id="dance">
+      <option>PNG traditional singsing</option><option>Island dance</option><option>Reggae</option>
+      <option>Hip-hop</option><option>Romantic slow dance</option><option>Funny dance</option>
+      <option>Group dance</option><option>Freestyle</option>
+    </select>
+    <p class="hint">Your selected style will be saved with this project preview.</p>
+  </section>
+
+  <h2>3. Add your PNG local song</h2>
+  <section class="panel">
+    <h3>🎵 Music from your phone</h3>
+    <div class="hint">Choose an audio file you own or have permission to use (MP3, WAV, M4A).</div>
+    <input id="music" type="file" accept="audio/*">
+    <div id="musicName" class="hint" style="margin-top:10px">No song selected yet.</div>
+    <audio id="audio" controls style="width:100%;margin-top:10px;display:none"></audio>
+  </section>
+
+  <div class="actions">
+    <button id="summary">Prepare project</button>
+    <button class="secondary" id="reset">Clear uploads</button>
+  </div>
+  <div class="notice" id="status">This is the first free prototype. It previews your uploads on your device. AI dance animation and final music-video export still need a separate AI video service, which may have free-use limits.</div>
+  <footer>Jayjay AI Dance Studio • Made for PNG 🇵🇬</footer>
+</main>
+<script>
+const photo=document.getElementById('photo'),video=document.getElementById('video'),music=document.getElementById('music');
+let urls=[];
+function previewFile(input,target,kind){
+ const f=input.files&&input.files[0]; if(!f)return;
+ const url=URL.createObjectURL(f); urls.push(url);
+ const el=document.createElement(kind); el.src=url;
+ if(kind==='video'){el.controls=true;el.playsInline=true}else el.alt='Selected photo';
+ target.replaceChildren(el);
+}
+photo.addEventListener('change',()=>previewFile(photo,document.getElementById('photoPreview'),'img'));
+video.addEventListener('change',()=>previewFile(video,document.getElementById('videoPreview'),'video'));
+music.addEventListener('change',()=>{
+ const f=music.files&&music.files[0];if(!f)return;
+ const url=URL.createObjectURL(f);urls.push(url);
+ const a=document.getElementById('audio');a.src=url;a.style.display='block';
+ document.getElementById('musicName').textContent='Selected: '+f.name;
+});
+document.getElementById('summary').addEventListener('click',()=>{
+ const p=photo.files[0],v=video.files[0],m=music.files[0],style=document.getElementById('dance').value;
+ if(!p&&!v){document.getElementById('status').textContent='Please upload a photo or video first.';return;}
+ document.getElementById('status').textContent='Project prepared! Source: '+(p?'Photo — '+p.name:'Video — '+v.name)+'. Dance style: '+style+'. Music: '+(m?m.name:'not selected')+'. AI animation/export is not connected yet.';
+});
+document.getElementById('reset').addEventListener('click',()=>{
+ [photo,video,music].forEach(x=>x.value='');
+ document.getElementById('photoPreview').textContent='Your photo preview will appear here.';
+ document.getElementById('videoPreview').textContent='Your video preview will appear here.';
+ document.getElementById('musicName').textContent='No song selected yet.';
+ const a=document.getElementById('audio');a.pause();a.removeAttribute('src');a.style.display='none';
+ urls.forEach(URL.revokeObjectURL);urls=[];
+ document.getElementById('status').textContent='Uploads cleared. Choose new files to start again.';
+});
+</script>
+</body></html>
